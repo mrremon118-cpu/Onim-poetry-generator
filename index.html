@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" type="image/x-icon" href="favicon.png">
+<title>অনিম</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+/* --- লোকাল বাংলা ফন্ট লোডার --- */
+@font-face {
+    font-family: 'শুভ_লেটারপ্রেস_প্রিমিয়াম_ফন্ট';
+    src: url('শুভ_লেটারপ্রেস_প্রিমিয়াম_ফন্ট.ttf') format('truetype');
+    font-weight: normal; font-style: normal;
+}
+@font-face {
+    font-family: 'BL Bongolipi';
+    src: url('BL Bongolipi press Unicode regular.ttf') format('truetype');
+    font-weight: normal; font-style: normal;
+}
+@font-face {
+    font-family: 'BenSen';
+    src: url('BenSen Handwriting Unicode.ttf') format('truetype');
+    font-weight: normal; font-style: normal;
+}
+@font-face {
+    font-family: 'BL Abdul';
+    src: url('BL Abdul Bangla Unicode.ttf') format('truetype');
+    font-weight: normal; font-style: normal;
+}
+@font-face {
+    font-family: 'BL Shahid';
+    src: url('BL Shahid Tahmid Tamim Unicode.ttf') format('truetype');
+    font-weight: normal; font-style: normal;
+}
+
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0;
+    -webkit-tap-highlight-color: transparent; 
+}
+
+body {
+    background: #000;
+    font-family: 'শুভ_লেটারপ্রেস_প্রিমিয়াম_ফন্ট', sans-serif;
+    display: flex; 
+    flex-direction: column; 
+    align-items: center;
+    min-height: 100vh;
+}
+
+.wrapper { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    width: 100%; 
+    max-width: 360px; 
+    position: relative;
+}
+
+/* 👑 ফিক্সড কার্ড কন্টেইনার */
+.fixed-card-container {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    max-width: 360px;
+    background: #000; 
+    padding: 25px 8px 15px 8px; 
+    z-index: 999; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-scaler { 
+    width: 360px;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-origin: top center;
+}
+
+.book-page-bg {
+    background: #FFF6DB !important;
+}
+
+.card {
+    width: 360px !important; 
+    height: 480px; 
+    position: relative; 
+    display: flex; 
+    flex-direction: column;
+    overflow: hidden; 
+    box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+    font-family: 'শুভ_লেটারপ্রেস_প্রিমিয়াম_ফন্ট', sans-serif;
+    flex-shrink: 0;
+}
+
+#img-box { 
+    width: 100%; 
+    height: 200px; 
+    background: #1a1a1a; 
+    position: relative; 
+    overflow: hidden; 
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#preview-img { 
+    position: absolute;
+    display: none;
+    transform-origin: center center;
+}
+
+.meta-info {
+    padding: 16px 24px 10px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative; 
+}
+.author-name {
+    font-size: 21px;
+    font-weight: normal; 
+    color: #000;
+    line-height: 1.2;
+}
+.date-text {
+    font-size: 11px;
+    color: #77746f;
+    font-weight: normal; 
+    font-family: 'Times New Roman', serif;
+    white-space: pre-wrap;
+    line-height: 1.3;
+}
+.divider {
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.08);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -8px; 
+    width: 100%; 
+}
+.card-body {
+    padding: 15px 24px 30px 24px !important;
+    flex-grow: 1; 
+    display: flex; 
+    flex-direction: column;
+    justify-content: flex-start; 
+    overflow: hidden; 
+    position: relative;
+}
+
+#text { 
+    font-size: 13.5px; color: #000000; line-height: 1.6; text-align: left;
+    word-break: break-word; white-space: pre-wrap; width: 100%;
+    font-weight: normal; 
+    min-height: 20px;
+}
+
+/* 📜 স্ক্রলেবল কন্ট্রোল প্যানেল */
+.panel {
+    width: 100%; 
+    background: #0a0a0a; 
+    padding: 24px 14px 50px 14px; 
+    border-radius: 24px 24px 0 0; 
+    border-top: 1px solid #1a1a1a; 
+    border-left: 1px solid #1a1a1a;
+    border-right: 1px solid #1a1a1a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    margin-top: 540px; 
+    position: relative;
+    z-index: 1; 
+}
+
+.label-row { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    font-size: 11px; 
+    margin-bottom: 8px; 
+    color: #888; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px; 
+}
+.val-badge { background: #ffffff; color: #000; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+
+.slider-group { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    margin-bottom: 15px; 
+    width: 100%; 
+    touch-action: none; 
+}
+.mini-btn { 
+    background: #161616; 
+    color: #fff; 
+    border: 1px solid #222; 
+    width: 36px; 
+    height: 36px; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    font-size: 18px; 
+    flex-shrink: 0; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    touch-action: none;
+}
+.slider-group input { 
+    flex-grow: 1; 
+    accent-color: #fff; 
+    height: 12px; 
+    touch-action: none; 
+}
+
+.btn-row { display: flex; gap: 6px; margin-bottom: 15px; width: 100%; flex-wrap: wrap; }
+.btn-row button { flex: 1; min-width: 70px; padding: 10px 6px; border-radius: 8px; background: #121212; color: #aaa; border: 1px solid #222; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.active-btn { background: #ffffff !important; color: #000 !important; border: 1px solid #ffffff !important; }
+
+.pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 96px; flex-shrink: 0; touch-action: none; }
+.pos-btn { background: #121212; color: #fff; border: 1px solid #222; padding: 8px 4px; border-radius: 6px; font-size: 11px; cursor: pointer; text-align: center; touch-action: none; }
+
+.input-field {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #222;
+    background: #121212;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+    display: block;
+}
+textarea.input-field { resize: none; }
+
+.file-up { margin-bottom: 15px; border: 1px dashed #333; padding: 12px; border-radius: 8px; width: 100%; color: #666; font-size: 12px; background: #050505; cursor: pointer; text-align: center; }
+
+.save-btn { width: 100%; padding: 14px; border-radius: 8px; background: #ffffff; border: none; color: #000; font-size: 14px; font-weight: 700; cursor: pointer; letter-spacing: 0.5px; transition: opacity 0.2s; margin-top: 5px; }
+.save-btn:hover { opacity: 0.9; }
+.reset-btn { width: 100%; padding: 10px; border-radius: 8px; background: transparent; border: 1px solid #222; color: #555; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+
+#toast { display: none; position: fixed; top: 20px; background: #fff; color: #000; padding: 10px 24px; border-radius: 30px; font-size: 12px; z-index: 999999; font-weight: bold; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+</style>
+</head>
+<body>
+
+<div id="toast">প্রসেসিং হচ্ছে...</div>
+
+<div class="wrapper">
+    <div class="fixed-card-container" id="fixed-box">
+        <div class="card-scaler" id="scaler-box">
+            <div class="card book-page-bg" id="card">
+                <div id="img-box"><img id="preview-img" alt=""></div>
+                
+                <div class="meta-info">
+                    <div class="author-name" id="author-view">অনিম</div>
+                    <div class="date-text" id="date-view">Loading date & time...</div>
+                    <div class="divider"></div>
+                </div>
+                
+                <div class="card-body" id="body-container">
+                    <div id="text"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="control-panel">
+        <div class="label-row"><span>Upload Photo:</span></div>
+        <input type="file" id="imgInput" accept="image/*" class="file-up">
+
+        <div class="btn-row">
+            <button onclick="setMode('normal')" id="m-normal" class="active-btn">Original</button>
+            <button onclick="setMode('bw')" id="m-bw">B&W</button>
+            <button onclick="setMode('aesthetic')" id="m-aesthetic">Aesthetic</button>
+        </div>
+
+        <div class="label-row"><span>Image Position & Zoom:</span></div>
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px; width: 100%;">
+            <div class="slider-group" style="flex: 1; margin-bottom: 0;">
+                <button class="mini-btn" onclick="adjustZoom(-0.05)">−</button>
+                <input type="range" id="zoomRange" min="1" max="4" step="0.05" value="1">
+                <button class="mini-btn" onclick="adjustZoom(0.05)">+</button>
+            </div>
+            <div class="pos-grid">
+                <span></span><button class="pos-btn" onclick="moveImg('up')">▲</button><span></span>
+                <button class="pos-btn" onclick="moveImg('left')">◀</button>
+                <button class="pos-btn" onclick="moveImg('down')">▼</button>
+                <button class="pos-btn" onclick="moveImg('right')">▶</button>
+            </div>
+        </div>
+
+        <div class="label-row"><span>Image Brightness:</span> <span class="val-badge" id="brightVal">100%</span></div>
+        <div class="slider-group">
+            <button class="mini-btn" onclick="adjustValue('brightRange', -5)">−</button>
+            <input type="range" id="brightRange" min="20" max="200" step="5" value="100">
+            <button class="mini-btn" onclick="adjustValue('brightRange', 5)">+</button>
+        </div>
+
+        <div class="label-row"><span>Card Height Control:</span> <span class="val-badge" id="cardHeightVal">480px</span></div>
+        <div class="slider-group">
+            <button class="mini-btn" onclick="adjustValue('cardHeightRange', -10)">−</button>
+            <input type="range" id="cardHeightRange" min="400" max="700" step="10" value="480">
+            <button class="mini-btn" onclick="adjustValue('cardHeightRange', 10)">+</button>
+        </div>
+
+        <div class="label-row"><span>Select Bengali Font:</span></div>
+        <select id="fontSelector" onchange="changeFont(this.value)" class="input-field">
+            <option value="শুভ_লেটারপ্রেস_প্রিমিয়াম_ফন্ট">শুভ_লেটারপ্রেস_প্রিমিয়াম_ফন্ট (Default)</option>
+            <option value="BL Bongolipi">BL Bongolipi</option>
+            <option value="BenSen">BenSen Handwriting</option>
+            <option value="BL Abdul">BL Abdul Bangla</option>
+            <option value="BL Shahid">BL Shahid Tahmid</option>
+        </select>
+
+        <div class="label-row"><span>Text Alignment:</span></div>
+        <div class="btn-row">
+            <button onclick="setAlign('left')" id="a-left" class="active-btn">Left</button>
+            <button onclick="setAlign('center')" id="a-center">Center</button>
+            <button onclick="setAlign('right')" id="a-right">Right</button>
+        </div>
+
+        <div class="label-row"><span>Preset Font Size:</span></div>
+        <div class="btn-row">
+            <button onclick="setPresetFontSize(13.5)" id="fs-small" class="active-btn">Small (13.5)</button>
+            <button onclick="setPresetFontSize(16)" id="fs-medium">Medium (16)</button>
+            <button onclick="setPresetFontSize(18)" id="fs-large">Large (18)</button>
+        </div>
+
+        <div class="label-row"><span>Font Size Control:</span> <span class="val-badge" id="sizeVal">13.5</span></div>
+        <div class="slider-group">
+            <button class="mini-btn" onclick="adjustValue('textSizeRange', -0.5)">−</button>
+            <input type="range" id="textSizeRange" min="10" max="40" step="0.5" value="13.5">
+            <button class="mini-btn" onclick="adjustValue('textSizeRange', 0.5)">+</button>
+        </div>
+
+        <div class="label-row"><span>Author Name Field:</span></div>
+        <input type="text" id="creditInput" class="input-field" placeholder="লেখকের নাম..." value="অনিম">
+        
+        <div class="label-row"><span>Status Text Field:</span></div>
+        <textarea id="textInput" class="input-field" rows="5" placeholder="আপনার কবিতা বা স্ট্যাটাস লিখুন..."></textarea>
+        
+        <button onclick="downloadOriginalCanvas()" class="save-btn">SAVE ULTRA HD IMAGE</button>
+        <button onclick="resetDefaults()" class="reset-btn">RESET DEFAULTS</button>
+    </div>
+</div>
+
+<canvas id="hiddenFilterCanvas" style="display:none;"></canvas>
+
+<script>
+let zoom = 1, posX = 0, posY = 0, mode = 'normal', brightness = 100, currentCardHeight = 480;
+let currentAlign = 'left';
+let uploadedImgObject = null; 
+let selectedFontFamily = "শুভ_লেটারপ্রেস_প্রিমিয়াম_ফন্ট"; 
+
+let calculatedWidth = 360;
+let calculatedHeight = 200;
+
+const previewImg = document.getElementById('preview-img');
+const textDisplay = document.getElementById('text');
+const bodyContainer = document.getElementById('body-container');
+const hiddenCanvas = document.getElementById('hiddenFilterCanvas');
+const hiddenCtx = hiddenCanvas.getContext('2d');
+
+function handleMobileScaling() {
+    const scalerBox = document.getElementById('scaler-box');
+    const fixedBox = document.getElementById('fixed-box');
+    const controlPanel = document.getElementById('control-panel');
+    const windowWidth = window.innerWidth;
+    const padding = 16; 
+    const availableWidth = windowWidth - padding;
+
+    let actualContainerHeight = currentCardHeight + 40; 
+
+    if (availableWidth < 360) {
+        const scaleFactor = availableWidth / 360;
+        scalerBox.style.transform = `scale(${scaleFactor})`;
+        scalerBox.style.height = (currentCardHeight * scaleFactor) + 'px';
+        actualContainerHeight = (currentCardHeight * scaleFactor) + 40;
+    } else {
+        scalerBox.style.transform = 'none';
+        scalerBox.style.height = 'auto';
+    }
+
+    fixedBox.style.height = actualContainerHeight + 'px';
+    controlPanel.style.marginTop = actualContainerHeight + 'px';
+}
+window.addEventListener('resize', handleMobileScaling);
+
+document.querySelectorAll('.slider-group input, .pos-grid button, .mini-btn').forEach(element => {
+    element.addEventListener('touchmove', function(e) {
+        e.stopPropagation();
+    }, { passive: true });
+});
+
+function updateLiveClock() {
+    const now = new Date();
+    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const dateStr = now.toLocaleDateString('en-US', dateOptions);
+    const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+    const timeStr = "At " + now.toLocaleTimeString('en-US', timeOptions);
+    document.getElementById('date-view').innerText = dateStr + "\n" + timeStr;
+}
+setInterval(updateLiveClock, 1000);
+
+function changeFont(fontName) {
+    selectedFontFamily = fontName;
+    document.getElementById('card').style.fontFamily = fontName;
+    autoFitText();
+}
+
+function autoFitText() {
+    let fontSize = parseFloat(document.getElementById('textSizeRange').value);
+    textDisplay.style.fontSize = fontSize + "px";
+    if(!textDisplay.innerText.trim()) return; 
+    
+    const maxHeight = bodyContainer.clientHeight - 30;
+    while (textDisplay.scrollHeight > maxHeight && fontSize > 8) {
+        fontSize -= 0.5;
+        textDisplay.style.fontSize = fontSize + "px";
+    }
+}
+
+function adjustValue(id, delta) {
+    const el = document.getElementById(id);
+    let newVal = parseFloat(el.value) + delta;
+    if(newVal >= parseFloat(el.min) && newVal <= parseFloat(el.max)) {
+        el.value = newVal;
+        el.dispatchEvent(new Event('input'));
+    }
+}
+
+function adjustZoom(delta) {
+    const el = document.getElementById('zoomRange');
+    let newVal = parseFloat(el.value) + delta;
+    if(newVal >= 1 && newVal <= 4) {
+        el.value = newVal;
+        zoom = newVal;
+        updateImageTransform();
+    }
+}
+
+function setPresetFontSize(size) {
+    const slider = document.getElementById('textSizeRange');
+    slider.value = size;
+    document.getElementById('sizeVal').innerText = size;
+    
+    document.querySelectorAll('[id^="fs-"]').forEach(b => b.classList.remove('active-btn'));
+    if(size === 13.5) document.getElementById('fs-small').classList.add('active-btn');
+    if(size === 16) document.getElementById('fs-medium').classList.add('active-btn');
+    if(size === 18) document.getElementById('fs-large').classList.add('active-btn');
+    
+    autoFitText();
+}
+
+document.getElementById('cardHeightRange').oninput = function() {
+    currentCardHeight = parseInt(this.value);
+    document.getElementById('cardHeightVal').innerText = currentCardHeight + "px";
+    document.getElementById('card').style.height = currentCardHeight + "px";
+    handleMobileScaling(); 
+    autoFitText();
+};
+
+document.getElementById('textSizeRange').oninput = function() {
+    document.getElementById('sizeVal').innerText = this.value;
+    
+    document.querySelectorAll('[id^="fs-"]').forEach(b => b.classList.remove('active-btn'));
+    let val = parseFloat(this.value);
+    if(val === 13.5) document.getElementById('fs-small').classList.add('active-btn');
+    if(val === 16) document.getElementById('fs-medium').classList.add('active-btn');
+    if(val === 18) document.getElementById('fs-large').classList.add('active-btn');
+    
+    autoFitText();
+};
+
+document.getElementById('brightRange').oninput = function() {
+    brightness = this.value;
+    document.getElementById('brightVal').innerText = this.value + "%";
+    applyFiltersToImage();
+};
+
+function moveImg(dir) {
+    if(dir === 'up') posY -= 8; if(dir === 'down') posY += 8;
+    if(dir === 'left') posX -= 8; if(dir === 'right') posX += 8;
+    updateImageTransform();
+}
+
+document.getElementById('zoomRange').oninput = function() { 
+    zoom = this.value; 
+    updateImageTransform(); 
+};
+
+function applyFiltersToImage() {
+    if (!uploadedImgObject) return;
+
+    hiddenCanvas.width = uploadedImgObject.naturalWidth;
+    hiddenCanvas.height = uploadedImgObject.naturalHeight;
+
+    let filterStr = '';
+    if (mode === 'bw') {
+        filterStr = 'grayscale(100%) contrast(110%)';
+    } else if (mode === 'aesthetic') {
+        filterStr = 'grayscale(25%) sepia(40%) contrast(115%) saturate(70%)';
+    }
+    filterStr += ` brightness(${brightness}%)`;
+
+    hiddenCtx.clearRect(0, 0, hiddenCanvas.width, hiddenCanvas.height);
+    hiddenCtx.filter = filterStr;
+    hiddenCtx.drawImage(uploadedImgObject, 0, 0);
+
+    previewImg.src = hiddenCanvas.toDataURL("image/jpeg", 0.95);
+}
+
+function updateImageTransform() { 
+    let leftPos = (360 - calculatedWidth) / 2 + posX;
+    let topPos = (200 - calculatedHeight) / 2 + posY;
+    
+    previewImg.style.width = calculatedWidth + "px";
+    previewImg.style.height = calculatedHeight + "px";
+    previewImg.style.left = leftPos + "px";
+    previewImg.style.top = topPos + "px";
+    previewImg.style.transform = `scale(${zoom})`; 
+}
+
+function setAlign(al) {
+    currentAlign = al;
+    textDisplay.style.textAlign = al;
+    document.querySelectorAll('[id^="a-"]').forEach(b => b.classList.remove('active-btn'));
+    document.getElementById('a-' + al).classList.add('active-btn');
+}
+
+function setMode(m) {
+    mode = m;
+    document.querySelectorAll('[id^="m-"]').forEach(b => b.classList.remove('active-btn'));
+    document.getElementById('m-' + m).classList.add('active-btn');
+    applyFiltersToImage();
+}
+
+document.getElementById('creditInput').oninput = e => { document.getElementById('author-view').innerText = e.target.value || ""; };
+
+document.getElementById('textInput').oninput = e => {
+    textDisplay.innerText = e.target.value || "";
+    autoFitText();
+};
+
+document.getElementById('imgInput').onchange = e => {
+    if(!e.target.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = ev => { 
+        uploadedImgObject = new Image();
+        uploadedImgObject.src = ev.target.result;
+        
+        uploadedImgObject.onload = function() {
+            previewImg.style.display = 'block'; 
+            posX = 0; posY = 0; zoom = 1; brightness = 100;
+            
+            let imgRatio = uploadedImgObject.naturalWidth / uploadedImgObject.naturalHeight;
+            let boxRatio = 360 / 200;
+            
+            if (imgRatio > boxRatio) {
+                calculatedWidth = 360;
+                calculatedHeight = 360 / imgRatio;
+            } else {
+                calculatedHeight = 200;
+                calculatedWidth = 200 * imgRatio;
+            }
+
+            document.getElementById('zoomRange').value = 1;
+            document.getElementById('brightRange').value = 100;
+            document.getElementById('brightVal').innerText = "100%";
+            setMode('normal');
+            updateImageTransform();
+            autoFitText();
+        }
+    };
+    reader.readAsDataURL(e.target.files[0]);
+};
+
+function resetDefaults() {
+    zoom = 1; posX = 0; posY = 0; brightness = 100; currentCardHeight = 480;
+    uploadedImgObject = null;
+    calculatedWidth = 360;
+    calculatedHeight = 200;
+    document.getElementById('zoomRange').value = 1;
+    document.getElementById('brightRange').value = 100;
+    document.getElementById('brightVal').innerText = "100%";
+    document.getElementById('imgInput').value = "";
+    previewImg.src = "";
+    previewImg.style.display = 'none';
+    
+    document.getElementById('cardHeightRange').value = 480;
+    document.getElementById('cardHeightVal').innerText = "480px";
+    document.getElementById('card').style.height = "480px";
+    
+    document.getElementById('creditInput').value = "অনিম";
+    document.getElementById('author-view').innerText = "অনিম";
+    
+    document.getElementById('textInput').value = "";
+    textDisplay.innerText = "";
+
+    document.getElementById('textSizeRange').value = 13.5;
+    document.getElementById('sizeVal').innerText = "13.5";
+
+    document.getElementById('fontSelector').value = "শুভ_লেটারপ্রেস_প্রিমিয়াম_ফন্ট";
+    changeFont("শুভ_লেটারপ্রেস_প্রিমিয়াম_ফন্ট");
+
+    setMode('normal');
+    setAlign('left');   
+    setPresetFontSize(13.5); 
+    handleMobileScaling();
+    autoFitText();
+    updateLiveClock();
+}
+
+// 👑 আল্ট্রা ফিক্সড জেনারেশন ফাংশন (যা ছোট ডিভাইসের স্কেলিং বাগ দূর করবে)
+function generateCanvas() {
+    const cardElement = document.getElementById('card');
+    const scalerBox = document.getElementById('scaler-box');
+    
+    // ডাউনলোড শুরুর আগে সাময়িকভাবে সিএসএস স্কেলিং বন্ধ করে কার্ডকে অরিজিনাল সাইজে আনা
+    const originalTransform = scalerBox.style.transform;
+    const originalHeight = scalerBox.style.height;
+    
+    scalerBox.style.transform = 'none';
+    scalerBox.style.height = 'auto';
+
+    html2canvas(cardElement, {
+        scale: 4, 
+        useCORS: true, 
+        allowTaint: false,
+        backgroundColor: '#FFF6DB',
+        logging: false,
+        width: 360,
+        height: currentCardHeight,
+        windowWidth: 360,
+        windowHeight: currentCardHeight,
+        scrollX: 0,
+        scrollY: 0,
+        onclone: function(clonedDoc) {
+            const clonedImg = clonedDoc.getElementById('preview-img');
+            if (clonedImg) {
+                let leftPos = (360 - calculatedWidth) / 2 + posX;
+                let topPos = (200 - calculatedHeight) / 2 + posY;
+                clonedImg.style.width = calculatedWidth + "px";
+                clonedImg.style.height = calculatedHeight + "px";
+                clonedImg.style.left = leftPos + "px";
+                clonedImg.style.top = topPos + "px";
+                clonedImg.style.transform = `scale(${zoom})`;
+            }
+        }
+    }).then(canvas => {
+        // ক্যানভাস তৈরি শেষ, এবার স্ক্রিনের ডিসপ্লে আবার আগের মতো রেসপন্সিভ করে দেওয়া
+        scalerBox.style.transform = originalTransform;
+        scalerBox.style.height = originalHeight;
+
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png", 1.0);
+        link.download = "Poetry_Card.png";
+        link.click();
+        document.getElementById('toast').style.display = 'none';
+    }).catch(err => {
+        console.error("Download Error: ", err);
+        // ভুল হলেও স্ক্রিন রিভার্ট করা নিশ্চিত করা
+        scalerBox.style.transform = originalTransform;
+        scalerBox.style.height = originalHeight;
+        document.getElementById('toast').style.display = 'none';
+    });
+}
+
+function downloadOriginalCanvas() {
+    document.getElementById('toast').style.display = 'block';
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            generateCanvas();
+        });
+    } else {
+        setTimeout(generateCanvas, 500);
+    }
+}
+
+window.onload = () => { 
+    handleMobileScaling();
+    autoFitText(); 
+    updateLiveClock();
+};
+</script>
+
+</body>
+</html>
